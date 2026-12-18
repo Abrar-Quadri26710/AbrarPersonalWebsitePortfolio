@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
+import SuitTransitionProvider from "@/components/SuitTransitionProvider";
 import "./globals.css";
 
 const plusJakarta = Plus_Jakarta_Sans({
@@ -22,7 +23,7 @@ export default function RootLayout({
   return (
     <html lang="en" className={plusJakarta.variable}>
       <body className="font-sans antialiased bg-[#030605] text-neutral-200 overflow-x-hidden" suppressHydrationWarning>
-        {children}
+        <SuitTransitionProvider>{children}</SuitTransitionProvider>
       </body>
     </html>
   );

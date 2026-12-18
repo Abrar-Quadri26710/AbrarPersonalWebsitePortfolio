@@ -20,6 +20,11 @@
     background-color: #2dd4bf;
     color: #050706;
   }
+
+  :focus-visible {
+    outline: 2px solid #5eead4;
+    outline-offset: 2px;
+  }
 }
 
 /* Lightweight Hardware-Accelerated Animations */
@@ -77,7 +82,7 @@
   );
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
-  filter: drop-shadow(0 4px 18px rgba(45, 212, 191, 0.35)) drop-shadow(0 0 1px rgba(255, 255, 255, 0.8));
+  filter: drop-shadow(0 2px 10px rgba(45, 212, 191, 0.28));
 }
 
 .glass-panel {
@@ -122,5 +127,80 @@
   }
   100% {
     transform: translate(100%, 100%) rotate(15deg);
+  }
+}
+
+@keyframes sam-reticle-lock {
+  0% {
+    transform: scale(1.55) rotate(-14deg);
+    opacity: 0;
+  }
+  28% {
+    transform: scale(1.1) rotate(-3deg);
+    opacity: 0.9;
+  }
+  76% {
+    transform: scale(1.0) rotate(0deg);
+    opacity: 0.95;
+  }
+  100% {
+    transform: scale(0.92) rotate(0deg);
+    opacity: 0;
+  }
+}
+
+.animate-sam-reticle-lock {
+  animation: sam-reticle-lock 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes dna-holo-blink {
+  0% {
+    transform: scaleX(0.15) scaleY(0.01);
+    opacity: 0;
+    filter: brightness(5) drop-shadow(0 0 28px #38bdf8);
+  }
+  38% {
+    transform: scaleX(1.02) scaleY(0.02);
+    opacity: 1;
+    filter: brightness(2.6) drop-shadow(0 0 24px #7dd3fc);
+  }
+  100% {
+    transform: scaleX(1) scaleY(1);
+    opacity: 1;
+    filter: brightness(1) drop-shadow(0 0 18px rgba(56, 189, 248, 0.35));
+  }
+}
+
+.animate-dna-holo-open {
+  animation: dna-holo-blink 0.36s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  transform-origin: center;
+}
+
+.dna-holo-scanlines {
+  background: linear-gradient(
+    to bottom,
+    rgba(56, 189, 248, 0) 0%,
+    rgba(56, 189, 248, 0) 50%,
+    rgba(125, 211, 252, 0.14) 50%,
+    rgba(125, 211, 252, 0.14) 100%
+  );
+  background-size: 100% 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .animate-beacon-pulse,
+  .animate-sam-reticle-lock,
+  .animate-dna-holo-open,
+  .glass-sheen::after,
+  .animate-pulse,
+  .animate-ping,
+  .animate-bounce,
+  .animate-spin,
+  [class*="animate-[spin"] {
+    animation: none !important;
   }
 }

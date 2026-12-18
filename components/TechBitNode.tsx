@@ -8,9 +8,23 @@ interface TechBitNodeProps {
   sublabel?: string;
   active: boolean;
   delayIndex?: number;
+  accent?: "teal" | "sky" | "purple";
 }
 
-const BITS = ["01", "10", "11", "00", "F4", "A9", "E2"];
+const ACCENT_STYLES = {
+  teal: {
+    bracket: "border-teal-400/55",
+    icon: "text-teal-400",
+  },
+  sky: {
+    bracket: "border-sky-400/55",
+    icon: "text-sky-400",
+  },
+  purple: {
+    bracket: "border-purple-400/55",
+    icon: "text-purple-400",
+  },
+};
 
 export default function TechBitNode({
   icon,
@@ -18,85 +32,66 @@ export default function TechBitNode({
   sublabel,
   active,
   delayIndex = 0,
+  accent = "teal",
 }: TechBitNodeProps) {
-  const [stage, setStage] = useState<"idle" | "forming" | "locked">("idle");
-  const [bitFragment, setBitFragment] = useState("01");
+  const [visible, setVisible] = useState(false);
+  const styles = ACCENT_STYLES[accent];
 
   useEffect(() => {
     if (!active) {
-      setStage("idle");
+      setVisible(false);
       return;
     }
 
-    const t1 = setTimeout(() => {
-      setStage("forming");
-      const interval = setInterval(() => {
-        setBitFragment(BITS[Math.floor(Math.random() * BITS.length)]);
-      }, 50);
+    const prefersReducedMotion =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-      const t2 = setTimeout(() => {
-        clearInterval(interval);
-        setStage("locked");
-      }, 350);
+    if (prefersReducedMotion) {
+      setVisible(true);
+      return;
+    }
 
-      return () => {
-        clearInterval(interval);
-        clearTimeout(t2);
-      };
-    }, delayIndex * 90);
+    const timer = setTimeout(() => {
+      setVisible(true);
+    }, Math.min(delayIndex * 35, 240));
 
-    return () => clearTimeout(t1);
+    return () => clearTimeout(timer);
   }, [active, delayIndex]);
 
   return (
     <div
-      className={`relative p-1.5 sm:p-3 border transition-all duration-500 overflow-hidden ${
-        stage === "locked"
-          ? "border-neutral-800 bg-neutral-950/70 hover:border-teal-500/70"
-          : stage === "forming"
-          ? "border-teal-400 bg-teal-950/30 scale-[1.02]"
-          : "border-neutral-900/40 bg-transparent opacity-20"
+      className={`relative px-2.5 py-2 sm:px-3 sm:py-2.5 border rounded-sm transition-all duration-300 ${
+        visible
+          ? "border-white/12 bg-neutral-950/75 opacity-100 translate-y-0"
+          : "border-neutral-900/40 bg-transparent opacity-0 translate-y-1"
       }`}
     >
       {/* Corner micro-brackets */}
-      <div className="absolute top-0 right-0 w-1.5 h-1.5 sm:w-2 sm:h-2 border-t border-r border-teal-400/50" />
-      <div className="absolute bottom-0 left-0 w-1.5 h-1.5 sm:w-2 sm:h-2 border-b border-l border-teal-400/50" />
+      <div
+        aria-hidden="true"
+        className={`absolute top-0 right-0 w-1.5 h-1.5 sm:w-2 sm:h-2 border-t border-r ${styles.bracket}`}
+      />
+      <div
+        aria-hidden="true"
+        className={`absolute bottom-0 left-0 w-1.5 h-1.5 sm:w-2 sm:h-2 border-b border-l ${styles.bracket}`}
+      />
 
-      {/* Bit Forming Status */}
-      {stage === "forming" && (
-        <div className="absolute top-0.5 right-1.5 text-[7px] sm:text-[8px] font-mono text-teal-300 animate-pulse">
-          BIT {bitFragment}
-        </div>
-      )}
-
-      <div className="flex items-center gap-2 sm:gap-3">
+      <div className="flex items-start gap-2.5">
         {icon && (
           <div
-            className={`shrink-0 transition-all duration-300 scale-90 sm:scale-100 ${
-              stage === "locked"
-                ? "text-teal-400"
-                : stage === "forming"
-                ? "text-teal-200 animate-pulse"
-                : "text-neutral-600"
-            }`}
+            aria-hidden="true"
+            className={`shrink-0 mt-0.5 ${styles.icon} transition-colors duration-300`}
           >
             {icon}
           </div>
         )}
         <div className="flex-1 min-w-0">
-          <div
-            className={`text-[11px] sm:text-sm font-semibold transition-colors duration-300 truncate leading-tight ${
-              stage === "locked"
-                ? "text-neutral-200"
-                : stage === "forming"
-                ? "text-teal-300 font-mono"
-                : "text-neutral-500 font-mono"
-            }`}
-          >
-            {stage === "forming" ? `FORMING // ${label}...` : label}
+          <div className="text-xs sm:text-[13px] font-semibold text-neutral-100 leading-snug">
+            {label}
           </div>
           {sublabel && (
-            <div className="text-[8px] sm:text-[10px] font-mono text-neutral-400 truncate mt-0.5 leading-tight">
+            <div className="text-[11px] font-mono text-neutral-300/90 mt-0.5 leading-snug">
               {sublabel}
             </div>
           )}

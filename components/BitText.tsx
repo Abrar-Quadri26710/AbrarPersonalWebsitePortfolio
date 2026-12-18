@@ -11,6 +11,7 @@ interface BitTextProps {
 }
 
 const BIT_CHARS = "0101100101_#./%[]<>";
+const PLAYED_TEXTS = new Set<string>();
 
 export default function BitText({
   text,
@@ -20,23 +21,30 @@ export default function BitText({
   isHeading = false,
 }: BitTextProps) {
   const [displayText, setDisplayText] = useState(text);
-  const [isFormed, setIsFormed] = useState(false);
+  const [isFormed, setIsFormed] = useState(() => PLAYED_TEXTS.has(text));
 
   useEffect(() => {
-    if (!active) {
-      setIsFormed(false);
-      setDisplayText(
-        text
-          .split("")
-          .map((c) => (c === " " ? " " : BIT_CHARS[Math.floor(Math.random() * BIT_CHARS.length)]))
-          .join("")
-      );
+    const prefersReducedMotion =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (prefersReducedMotion || PLAYED_TEXTS.has(text)) {
+      setDisplayText(text);
+      setIsFormed(true);
       return;
     }
 
-    let timer: NodeJS.Timeout;
-    let interval: NodeJS.Timeout;
+    if (!active) {
+      setIsFormed(false);
+      setDisplayText(text);
+      return;
+    }
+
+    let timer: ReturnType<typeof setTimeout>;
+    let interval: ReturnType<typeof setInterval>;
     let iteration = 0;
+    const step = Math.max(4, Math.ceil(text.length / 14));
+    const effectiveDelay = Math.min(delay, 30);
 
     timer = setTimeout(() => {
       interval = setInterval(() => {
@@ -55,13 +63,14 @@ export default function BitText({
 
         if (iteration >= text.length) {
           clearInterval(interval);
+          PLAYED_TEXTS.add(text);
           setDisplayText(text);
           setIsFormed(true);
         }
 
-        iteration += isHeading ? 1.5 : 2;
-      }, 30);
-    }, delay);
+        iteration += step;
+      }, 16);
+    }, effectiveDelay);
 
     return () => {
       clearTimeout(timer);
@@ -70,14 +79,18 @@ export default function BitText({
   }, [active, text, delay, isHeading]);
 
   return (
-    <span
-      className={`transition-colors duration-300 ${
-        isFormed
-          ? className
-          : `font-mono text-teal-400/90 tracking-wider ${isHeading ? "opacity-90" : ""}`
-      }`}
-    >
-      {displayText}
+    <span className="relative">
+      <span className="sr-only">{text}</span>
+      <span
+        aria-hidden="true"
+        className={`transition-colors duration-300 ${
+          isFormed
+            ? className
+            : `text-teal-300/90 ${isHeading ? "opacity-90" : ""}`
+        }`}
+      >
+        {displayText}
+      </span>
     </span>
   );
 }
